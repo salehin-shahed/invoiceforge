@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InvoiceForge — Free Invoice &amp; Quotation Generator for Small Businesses</title>
+<meta name="description" content="InvoiceForge is a free, private invoice and quotation generator for freelancers and small businesses. Build a professional invoice in seconds, save it, and print or export it as PDF — no sign-up, no data leaves your browser.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">IF</span>
+    <div>
+      <h1>InvoiceForge</h1>
+      <p>Free invoice &amp; quotation generator for small businesses</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="btn btn-ghost" id="btnSaved">Saved (<span id="savedCount">0</span>)</button>
+    <button type="button" class="btn btn-ghost" id="btnNew">New document</button>
+    <button type="button" class="btn btn-primary" id="btnSave">Save</button>
+    <button type="button" class="btn btn-accent" id="btnPrint">Print / Save as PDF</button>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- ============ EDITOR ============ -->
+  <section class="editor" aria-label="Invoice editor">
+
+    <div class="card">
+      <h2>Document</h2>
+      <div class="field-row">
+        <label class="field">Type
+          <select id="docType">
+            <option value="INVOICE">Invoice</option>
+            <option value="QUOTATION">Quotation</option>
+            <option value="RECEIPT">Receipt</option>
+          </select>
+        </label>
+        <label class="field">Number
+          <input type="text" id="docNumber" value="INV-2026-001">
+        </label>
+        <label class="field">Status
+          <select id="docStatus">
+            <option value="Unpaid">Unpaid</option>
+            <option value="Paid">Paid</option>
+            <option value="Draft">Draft</option>
+            <option value="Overdue">Overdue</option>
+          </select>
+        </label>
+      </div>
+      <div class="field-row">
+        <label class="field">Issue date
+          <input type="date" id="issueDate">
+        </label>
+        <label class="field">Due date
+          <input type="date" id="dueDate">
+        </label>
+        <label class="field">Currency
+          <select id="currency">
+            <option value="USD">USD — US Dollar ($)</option>
+            <option value="GBP">GBP — British Pound (£)</option>
+            <option value="EUR">EUR — Euro (€)</option>
+            <option value="AUD">AUD — Australian Dollar (A$)</option>
+            <option value="CAD">CAD — Canadian Dollar (C$)</option>
+            <option value="BDT">BDT — Bangladeshi Taka (৳)</option>
+            <option value="INR">INR — Indian Rupee (₹)</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>From — your business</h2>
+      <label class="field">Business name
+        <input type="text" id="fromName" value="FlowCraft Agency">
+      </label>
+      <label class="field">Email
+        <input type="email" id="fromEmail" value="flowcraftagencybd@gmail.com">
+      </label>
+      <label class="field">Phone
+        <input type="text" id="fromPhone" value="+880 1925-344908">
+      </label>
+      <label class="field">Address
+        <textarea id="fromAddress" rows="2">Thana Road, Meherpur 7100, Bangladesh</textarea>
+      </label>
+      <label class="field">Website
+        <input type="text" id="fromWebsite" value="flowcraftagency.webflow.io">
+      </label>
+    </div>
+
+    <div class="card">
+      <h2>Bill to — your client</h2>
+      <label class="field">Client name
+        <input type="text" id="toName" value="Green Leaf Café">
+      </label>
+      <label class="field">Email
+        <input type="email" id="toEmail" value="hello@greenleafcafe.example">
+      </label>
+      <label class="field">Address
+        <textarea id="toAddress" rows="2">42 Market Street, Austin, TX 78701, USA</textarea>
+      </label>
+    </div>
+
+    <div class="card">
+      <h2>Items</h2>
+      <div class="items-head">
+        <span>Description</span><span>Qty</span><span>Rate</span><span>Amount</span><span></span>
+      </div>
+      <div id="itemsList"></div>
+      <button type="button" class="btn btn-ghost btn-block" id="btnAddItem">+ Add item</button>
+      <div class="field-row totals-controls">
+        <label class="field">Discount
+          <span class="input-with-suffix">
+            <input type="number" id="discountValue" min="0" step="0.01" value="0">
+            <select id="discountType" aria-label="Discount type">
+              <option value="percent">%</option>
+              <option value="fixed">fixed</option>
+            </select>
+          </span>
+        </label>
+        <label class="field">Tax
+          <span class="input-with-suffix">
+            <input type="number" id="taxValue" min="0" step="0.01" value="0">
+            <span class="suffix">%</span>
+          </span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Notes &amp; terms</h2>
+      <label class="field">Notes (shown on the document)
+        <textarea id="notes" rows="2">Thank you for your business! Payment within 14 days, please.</textarea>
+      </label>
+      <label class="field">Payment details
+        <textarea id="paymentInfo" rows="2">Bank transfer — FlowCraft Agency, Account: 0123456789, Meherpur Branch. Or pay online via the link in your email.</textarea>
+      </label>
+    </div>
+
+    <p class="privacy-note">🔒 100% private — everything is stored only in your own browser (localStorage). No account, no uploads, no tracking.</p>
+  </section>
+
+  <!-- ============ LIVE PREVIEW ============ -->
+  <section class="preview-wrap" aria-label="Live preview">
+    <div class="preview-toolbar">
+      <span>Live preview</span>
+      <span class="preview-hint">Updates as you type</span>
+    </div>
+
+    <article class="sheet" id="sheet">
+      <div class="sheet-top">
+        <div class="sheet-brand">
+          <span class="sheet-mark" aria-hidden="true">IF</span>
+          <div>
+            <strong id="pvFromName">FlowCraft Agency</strong>
+            <span id="pvFromWebsite">flowcraftagency.webflow.io</span>
+          </div>
+        </div>
+        <div class="sheet-doc">
+          <h2 id="pvDocType">INVOICE</h2>
+          <span class="status-badge" id="pvStatus">Unpaid</span>
+        </div>
+      </div>
+
+      <div class="sheet-meta">
+        <div>
+          <h3>Bill to</h3>
+          <strong id="pvToName">Green Leaf Café</strong>
+          <span id="pvToEmail">hello@greenleafcafe.example</span>
+          <span id="pvToAddress">42 Market Street, Austin, TX 78701, USA</span>
+        </div>
+        <div class="meta-table">
+          <div><span>Number</span><strong id="pvDocNumber">INV-2026-001</strong></div>
+          <div><span>Issue date</span><strong id="pvIssueDate">—</strong></div>
+          <div><span>Due date</span><strong id="pvDueDate">—</strong></div>
+        </div>
+      </div>
+
+      <table class="sheet-items">
+        <thead>
+          <tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>
+        </thead>
+        <tbody id="pvItems"></tbody>
+      </table>
+
+      <div class="sheet-bottom">
+        <div class="sheet-notes">
+          <h3>Notes</h3>
+          <p id="pvNotes">Thank you for your business! Payment within 14 days, please.</p>
+          <h3>Payment details</h3>
+          <p id="pvPaymentInfo">Bank transfer — FlowCraft Agency, Account: 0123456789, Meherpur Branch. Or pay online via the link in your email.</p>
+        </div>
+        <div class="sheet-totals">
+          <div><span>Subtotal</span><strong id="pvSubtotal">$0.00</strong></div>
+          <div id="pvDiscountRow" hidden><span>Discount</span><strong id="pvDiscount">−$0.00</strong></div>
+          <div id="pvTaxRow" hidden><span>Tax</span><strong id="pvTax">$0.00</strong></div>
+          <div class="grand"><span>Total</span><strong id="pvTotal">$0.00</strong></div>
+          <p class="amount-words" id="pvAmountWords"></p>
+        </div>
+      </div>
+
+      <div class="sheet-footer">
+        <div class="from-block">
+          <strong id="pvFromName2">FlowCraft Agency</strong>
+          <span id="pvFromEmail">flowcraftagencybd@gmail.com</span>
+          <span id="pvFromPhone">+880 1925-344908</span>
+          <span id="pvFromAddress">Thana Road, Meherpur 7100, Bangladesh</span>
+        </div>
+        <div class="signature">
+          <span class="sig-line"></span>
+          <span>Authorised signature</span>
+        </div>
+      </div>
+      <p class="sheet-credit">Made with InvoiceForge — free invoice generator</p>
+    </article>
+  </section>
+</main>
+
+<!-- ============ SAVED DOCUMENTS MODAL ============ -->
+<div class="modal-backdrop" id="savedModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="savedTitle">
+    <div class="modal-head">
+      <h2 id="savedTitle">Saved documents</h2>
+      <button type="button" class="btn btn-ghost" id="btnCloseSaved" aria-label="Close">✕</button>
+    </div>
+    <div id="savedList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
